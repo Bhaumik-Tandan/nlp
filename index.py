@@ -20,24 +20,31 @@ with open(BOOK_PATH, "r", encoding="utf-8") as file:
                 inverted_index[word] = set()
             inverted_index[word].add(line_number)
 
-def return_page(str:str)->int:
-    return inverted_index.get(str, set())
+def return_page(term: str) -> set[int]:
+    term = term.lower()
+    m = token_re.fullmatch(term)
+    if not m or term in stop_words:
+        return set()
+    return inverted_index.get(term, set())
 
 
-def print_result(line_numbers:set[int])->None:
-    if len(line_numbers)==0:
+def print_result(line_numbers: set[int]) -> None:
+    if not line_numbers:
         print("Not found")
-    for i in line_numbers:
-        print(i-1,all_lines[i-1])
-    print(line_numbers)
+        return
+    for i in sorted(line_numbers):
+        # all_lines is 0-based; doc IDs are 1-based
+        print(f"{i}: {all_lines[i-1].rstrip()}")
 
 all_lines_numbers=set(range(1,len(all_lines)+1))
 
-def not_(line_numbers:set[int])->None:
+def not_(line_numbers:set[int])->set[int]:
+    return all_lines_numbers - line_numbers
 
 
-# print_result(return_page("human") and return_page("history"))
-print_result(return_page("human") or return_page("chimpanzees"))
+# print_result(return_page("human") & return_page("history"))
+# print_result(return_page("human") | return_page("chimpanzees"))
+print_result(not_(return_page("neanderthals")))
 
 
 
